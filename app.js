@@ -211,10 +211,8 @@
     return;
   }
 
-  var btnPiso = document.getElementById('modo-piso');
-  var btnParede = document.getElementById('modo-parede');
-  var btnM = document.getElementById('unit-m');
-  var btnCm = document.getElementById('unit-cm');
+  var modo = document.getElementById('modo');
+  var segUnit = document.getElementById('unidade');
   var secPiso = document.getElementById('sec-piso');
   var secParede = document.getElementById('sec-parede');
   var trechosWrap = document.getElementById('trechos-wrap');
@@ -224,8 +222,9 @@
   var resBox = document.getElementById('resultado');
 
   function updateUnitLabels() {
-    var els = document.querySelectorAll('.u-label');
-    for (var i = 0; i < els.length; i++) els[i].textContent = state.unit;
+    [['p-comp', 'Comprimento'], ['p-larg', 'Largura'], ['p-alt', 'Altura']].forEach(function (x) {
+      document.getElementById(x[0]).setAttribute('label', x[1] + ' (' + state.unit + ')');
+    });
   }
 
   function renderTrechos() {
@@ -233,100 +232,53 @@
     for (var i = 0; i < state.trechos.length; i++) {
       (function (idx) {
         var t = state.trechos[idx];
+        var many = state.trechos.length > 1;
+        var cm = state.unit === 'cm';
         var box = document.createElement('div');
-        box.className = 'trecho-card';
-
-        var head = document.createElement('div');
-        head.className = 'trecho-head';
-        var title = document.createElement('span');
-        title.className = 'trecho-label';
-        title.textContent = state.trechos.length > 1 ? 'Trecho ' + (idx + 1) : 'Medidas do cômodo';
-        head.appendChild(title);
-
-        if (state.trechos.length > 1) {
-          var rm = document.createElement('button');
-          rm.type = 'button';
-          rm.className = 'btn-remove';
-          rm.textContent = 'Remover trecho ' + (idx + 1);
-          rm.addEventListener('click', function () {
-            state.trechos.splice(idx, 1);
-            renderTrechos();
-            renderResult();
-          });
-          head.appendChild(rm);
-        }
-        box.appendChild(head);
-
-        var row = document.createElement('div');
-        row.className = 'field-row';
-
-        var f1 = document.createElement('div');
-        f1.className = 'field';
-        f1.innerHTML =
-          '<label for="c-' + idx + '">Comprimento (<span class="u-label">' + state.unit + '</span>)</label>' +
-          '<input id="c-' + idx + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (state.unit === 'cm' ? 'Ex.: 320' : 'Ex.: 3,20') + '" aria-describedby="err-c-' + idx + '">' +
-          '<span id="err-c-' + idx + '" class="field-err"></span>';
-        var inpC = f1.querySelector('input');
-        inpC.value = t.c;
-        inpC.addEventListener('input', function () {
-          state.trechos[idx].c = inpC.value;
-          renderResult();
-        });
-
-        var f2 = document.createElement('div');
-        f2.className = 'field';
-        f2.innerHTML =
-          '<label for="l-' + idx + '">Largura (<span class="u-label">' + state.unit + '</span>)</label>' +
-          '<input id="l-' + idx + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + (state.unit === 'cm' ? 'Ex.: 450' : 'Ex.: 4,50') + '" aria-describedby="err-l-' + idx + '">' +
-          '<span id="err-l-' + idx + '" class="field-err"></span>';
-        var inpL = f2.querySelector('input');
-        inpL.value = t.l;
-        inpL.addEventListener('input', function () {
-          state.trechos[idx].l = inpL.value;
-          renderResult();
-        });
-
-        row.appendChild(f1);
-        row.appendChild(f2);
-        box.appendChild(row);
+        box.innerHTML =
+          '<div class="line-head"><span class="group-title">' + (many ? 'Trecho ' + (idx + 1) : 'Medidas do cômodo') + '</span>' +
+          (many ? '<ct-button icon-only size="sm" icon="trash" label="Remover trecho ' + (idx + 1) + '"></ct-button>' : '') + '</div>' +
+          '<div class="row2">' +
+          '<ct-field id="c-' + idx + '" label="Comprimento" suffix="' + state.unit + '" inputmode="decimal" placeholder="' + (cm ? 'Ex.: 320' : 'Ex.: 3,20') + '"></ct-field>' +
+          '<ct-field id="l-' + idx + '" label="Largura" suffix="' + state.unit + '" inputmode="decimal" placeholder="' + (cm ? 'Ex.: 450' : 'Ex.: 4,50') + '"></ct-field></div>';
         trechosWrap.appendChild(box);
+        var fs = box.querySelectorAll('ct-field');
+        fs[0].value = t.c;
+        fs[1].value = t.l;
+        fs[0].addEventListener('input', function () { state.trechos[idx].c = fs[0].value; renderResult(); });
+        fs[1].addEventListener('input', function () { state.trechos[idx].l = fs[1].value; renderResult(); });
+        if (many) box.querySelector('ct-button').addEventListener('click', function () {
+          state.trechos.splice(idx, 1);
+          renderTrechos();
+          renderResult();
+        });
       })(i);
     }
     btnAddTrecho.hidden = state.trechos.length >= MAX_TRECHOS;
   }
 
-  function clearErrors() {
-    var errs = document.querySelectorAll('.field-err');
-    for (var i = 0; i < errs.length; i++) errs[i].textContent = '';
-    var invs = document.querySelectorAll('input[aria-invalid="true"]');
-    for (var j = 0; j < invs.length; j++) invs[j].removeAttribute('aria-invalid');
-  }
-
+  /* Só mexe no campo que mudou de estado, para o texto de erro não piscar. */
   function showErrors(errors) {
-    for (var i = 0; i < errors.length; i++) {
-      var e = errors[i];
-      var errEl = document.getElementById('err-' + e.field);
-      var inpEl = document.getElementById(e.field);
-      if (errEl) errEl.textContent = e.msg;
-      if (inpEl) inpEl.setAttribute('aria-invalid', 'true');
-    }
+    var bad = {};
+    errors.forEach(function (e) { bad[e.field] = e.msg; });
+    document.querySelectorAll('.form ct-field').forEach(function (el) { Kit.error(el, bad[el.id] || ''); });
   }
 
   function renderResult() {
-    clearErrors();
     if (state.mode === 'piso') {
       var r = calcPiso(state);
+      showErrors(r.errors || []);
+      Kit.show({ mode: 'piso', r: r.status === 'ok' ? r : null });
       if (r.status === 'empty') {
         resBox.innerHTML =
-          '<h2 class="result-title">Resultado da área e piso</h2>' +
-          '<p class="empty-msg">Informe comprimento e largura para ver a área em m². Preencha margem e rendimento por caixa se quiser estimar embalagens.</p>';
+          '<h2 class="ans-label">Resultado da área e piso</h2>' +
+          '<p class="ans-note">Informe comprimento e largura para ver a área em m². Preencha margem e rendimento por caixa se quiser estimar embalagens.</p>';
         return;
       }
       if (r.status === 'error') {
-        showErrors(r.errors);
         resBox.innerHTML =
-          '<h2 class="result-title">Confira os campos destacados</h2>' +
-          '<p class="empty-msg">' + r.errors[0].msg + '</p>';
+          '<h2 class="ans-label">Confira os campos destacados</h2>' +
+          '<p class="ans-note">' + r.errors[0].msg + '</p>';
         return;
       }
 
@@ -351,24 +303,25 @@
         : fmt(r.hasMargem ? r.areaComMargem : r.totalM2, 2) + ' m²';
 
       resBox.innerHTML =
-        '<h2 class="result-title">Resultado — Piso</h2>' +
-        '<div class="result-main">' + headline + '</div>' +
-        '<ul class="result-list">' + rows + '</ul>' +
-        '<div class="formula-box">Conta: ' + expr + (r.hasMargem ? ' | × ' + fmt(1 + r.margem / 100, 4) : '') + (r.caixas !== null ? ' | teto(' + fmt(r.areaComMargem, 3) + ' ÷ ' + fmt(r.rendCaixa, 2) + ') = ' + r.caixas : '') + '</div>' +
-        '<div class="limits-note">Estimativa matemática com base nas medidas e no rendimento informados. Confirme margem para recortes, lote e paginação com o fabricante ou instalador.</div>';
+        '<h2 class="ans-label">Resultado — Piso</h2>' +
+        '<div class="ans" data-peek-value="Resultado">' + headline + '</div>' +
+        '<ul class="nums">' + rows + '</ul>' +
+        '<div class="eq">Conta: ' + expr + (r.hasMargem ? ' | × ' + fmt(1 + r.margem / 100, 4) : '') + (r.caixas !== null ? ' | teto(' + fmt(r.areaComMargem, 3) + ' ÷ ' + fmt(r.rendCaixa, 2) + ') = ' + r.caixas : '') + '</div>' +
+        '<p class="hint">Estimativa matemática com base nas medidas e no rendimento informados. Confirme margem para recortes, lote e paginação com o fabricante ou instalador.</p>';
     } else {
       var rp = calcParede(state);
+      showErrors(rp.errors || []);
+      Kit.show({ mode: 'parede', r: rp.status === 'ok' ? rp : null });
       if (rp.status === 'empty') {
         resBox.innerHTML =
-          '<h2 class="result-title">Resultado — Paredes e tinta</h2>' +
-          '<p class="empty-msg">Informe comprimento, largura e altura do cômodo para calcular a área pintável. Preencha demãos e rendimento do rótulo para estimar litros.</p>';
+          '<h2 class="ans-label">Resultado — Paredes e tinta</h2>' +
+          '<p class="ans-note">Informe comprimento, largura e altura do cômodo para calcular a área pintável. Preencha demãos e rendimento do rótulo para estimar litros.</p>';
         return;
       }
       if (rp.status === 'error') {
-        showErrors(rp.errors);
         resBox.innerHTML =
-          '<h2 class="result-title">Confira os campos destacados</h2>' +
-          '<p class="empty-msg">' + rp.errors[0].msg + '</p>';
+          '<h2 class="ans-label">Confira os campos destacados</h2>' +
+          '<p class="ans-note">' + rp.errors[0].msg + '</p>';
         return;
       }
 
@@ -390,18 +343,17 @@
       }
 
       resBox.innerHTML =
-        '<h2 class="result-title">Resultado — Paredes e tinta</h2>' +
-        '<div class="result-main">' + pHead + '</div>' +
-        '<ul class="result-list">' + pRows + '</ul>' +
-        '<div class="formula-box">Conta: ' + pExpr + '</div>' +
-        '<div class="limits-note">Considera 4 paredes retangulares da mesma altura. Não inclui teto, textura, absorção, diluição ou perdas. Consulte o rótulo da tinta e veja <a href="/como-calcular-metros-quadrados-de-parede/">como medir paredes</a>.</div>';
+        '<h2 class="ans-label">Resultado — Paredes e tinta</h2>' +
+        '<div class="ans" data-peek-value="Resultado">' + pHead + '</div>' +
+        '<ul class="nums">' + pRows + '</ul>' +
+        '<div class="eq">Conta: ' + pExpr + '</div>' +
+        '<p class="hint">Considera 4 paredes retangulares da mesma altura. Não inclui teto, textura, absorção, diluição ou perdas. Consulte o rótulo da tinta e veja <a href="/como-calcular-metros-quadrados-de-parede/">como medir paredes</a>.</p>';
     }
   }
 
   function setMode(m) {
     state.mode = m;
-    btnPiso.setAttribute('aria-pressed', m === 'piso' ? 'true' : 'false');
-    btnParede.setAttribute('aria-pressed', m === 'parede' ? 'true' : 'false');
+    if (modo.value !== m) modo.value = m;
     secPiso.hidden = m !== 'piso';
     secParede.hidden = m !== 'parede';
     renderResult();
@@ -409,17 +361,14 @@
 
   function setUnit(u) {
     state.unit = u;
-    btnM.setAttribute('aria-pressed', u === 'm' ? 'true' : 'false');
-    btnCm.setAttribute('aria-pressed', u === 'cm' ? 'true' : 'false');
+    if (segUnit.value !== u) segUnit.value = u;
     updateUnitLabels();
     renderTrechos();
     renderResult();
   }
 
-  btnPiso.addEventListener('click', function () { setMode('piso'); });
-  btnParede.addEventListener('click', function () { setMode('parede'); });
-  btnM.addEventListener('click', function () { setUnit('m'); });
-  btnCm.addEventListener('click', function () { setUnit('cm'); });
+  modo.addEventListener('change', function () { setMode(modo.value); });
+  segUnit.addEventListener('change', function () { setUnit(segUnit.value); });
 
   btnAddTrecho.addEventListener('click', function () {
     if (state.trechos.length < MAX_TRECHOS) {
