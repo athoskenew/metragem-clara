@@ -642,3 +642,21 @@ footer {
   .guides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .footer__inner { flex-direction: row; justify-content: space-between; align-items: center; }
 }
+
+/* P2 mobile fold fix */
+@media (max-width: 640px) {
+  .header-inner { min-height: 46px; }
+  main { padding-top: 6px; }
+  .hero { margin-bottom: 4px; }
+  h1 { font-size: 1.12rem; margin-bottom: 0; }
+  .lead { display: none; }
+  .toolbar { flex-wrap: nowrap; gap: 6px; margin-bottom: 6px; }
+  .seg-btn { padding: 6px 8px; font-size: 0.8rem; }
+  .card { padding: 10px; }
+  #sec-piso > fieldset:first-child > legend {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0);
+  }
+  .trecho-card { padding: 8px; margin-bottom: 8px; }
+  .trecho-head { margin-bottom: 2px; }
+  .trecho-label { font-size: 0.78rem; }
+}
