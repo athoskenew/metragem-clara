@@ -347,7 +347,7 @@
         '<div class="ans" data-peek-value="Resultado">' + pHead + '</div>' +
         '<ul class="nums">' + pRows + '</ul>' +
         '<div class="eq">Conta: ' + pExpr + '</div>' +
-        '<p class="hint">Considera 4 paredes retangulares da mesma altura. Não inclui teto, textura, absorção, diluição ou perdas. Consulte o rótulo da tinta e veja <a href="/como-calcular-metros-quadrados-de-parede/">como medir paredes</a>.</p>';
+        '<p class="hint">Considera 4 paredes retangulares da mesma altura. Não inclui teto, textura, absorção, diluição ou perdas. Consulte o rótulo da tinta e veja <a href="/metragem/como-calcular-metros-quadrados-de-parede/">como medir paredes</a>.</p>';
     }
   }
 
