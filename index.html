@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de Metro Quadrado, Piso e Tinta | Metragem Clara</title>
+  <meta name="description" content="Calcule a área de um cômodo, estime a quantidade de piso por embalagem e calcule tinta pelas medidas e pelo rendimento informado.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://metragem.191-252-92-53.sslip.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Calculadora de Metro Quadrado, Piso e Tinta | Metragem Clara">
+  <meta property="og:description" content="Calcule a área de um cômodo, estime a quantidade de piso por embalagem e calcule tinta pelas medidas e pelo rendimento informado.">
+  <meta property="og:url" content="https://metragem.191-252-92-53.sslip.io/">
+  <link rel="stylesheet" href="/cetrel/tokens.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Metragem Clara",
+    "url": "https://metragem.191-252-92-53.sslip.io/",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "pt-BR",
+    "description": "Calculadora de metros quadrados, embalagens de piso e estimativa de litros de tinta no navegador.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">m²</span>
+        <span>Metragem Clara</span>
+      </a>
+      <nav class="nav-top" aria-label="Navegação principal">
+        <a class="nav-link" href="/#guias">Guias</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Calculadora de m², piso e tinta</h1>
+      <p class="lead">Estime área de cômodos, caixas de piso e litros de tinta pelas suas medidas.</p>
+    </section>
+
+    <div id="calculadora" class="toolbar">
+      <div class="seg" role="group" aria-label="Modo de cálculo">
+        <button type="button" id="modo-piso" class="seg-btn" aria-pressed="true">Piso</button>
+        <button type="button" id="modo-parede" class="seg-btn" aria-pressed="false">Paredes e tinta</button>
+      </div>
+      <div class="seg" role="group" aria-label="Unidade de medida">
+        <button type="button" id="unit-m" class="seg-btn" aria-pressed="true">m</button>
+        <button type="button" id="unit-cm" class="seg-btn" aria-pressed="false">cm</button>
+      </div>
+    </div>
+
+    <section class="calc-layout" aria-label="Calculadora Metragem Clara">
+      <form class="card" onsubmit="return false;" novalidate>
+        <div id="sec-piso">
+          <fieldset>
+            <legend>Área do piso (retângulos sem sobreposição)</legend>
+            <div id="trechos-wrap"></div>
+            <div class="actions" style="margin-bottom:12px;">
+              <button type="button" id="add-trecho" class="btn">+ Adicionar outro trecho</button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Opcional: margem e embalagens de piso</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="margem">Margem para recortes (%)</label>
+                <input id="margem" type="text" inputmode="decimal" autocomplete="off" placeholder="Opcional (0 a 50)" aria-describedby="err-margem">
+                <span id="err-margem" class="field-err"></span>
+              </div>
+              <div class="field">
+                <label for="rendCaixa">Rendimento da caixa (m²)</label>
+                <input id="rendCaixa" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,20" aria-describedby="err-rendCaixa">
+                <span id="err-rendCaixa" class="field-err"></span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div id="sec-parede" hidden>
+          <fieldset>
+            <legend>Paredes do cômodo (4 paredes de mesma altura)</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="p-comp">Comprimento (<span class="u-label">m</span>)</label>
+                <input id="p-comp" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 4" aria-describedby="err-p-comp">
+                <span id="err-p-comp" class="field-err"></span>
+              </div>
+              <div class="field">
+                <label for="p-larg">Largura (<span class="u-label">m</span>)</label>
+                <input id="p-larg" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 3" aria-describedby="err-p-larg">
+                <span id="err-p-larg" class="field-err"></span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="p-alt">Altura (<span class="u-label">m</span>)</label>
+                <input id="p-alt" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,70" aria-describedby="err-p-alt">
+                <span id="err-p-alt" class="field-err"></span>
+              </div>
+              <div class="field">
+                <label for="p-abert">Portas e janelas (m²)</label>
+                <input id="p-abert" type="text" inputmode="decimal" autocomplete="off" value="0" placeholder="Ex.: 2,88" aria-describedby="err-p-abert">
+                <span id="err-p-abert" class="field-err"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Opcional: estimativa de tinta</legend>
+            <div class="field-row">
+              <div class="field">
+                <label for="p-demaos">Número de demãos (1–10)</label>
+                <input id="p-demaos" type="text" inputmode="numeric" autocomplete="off" value="2" aria-describedby="err-p-demaos">
+                <span id="err-p-demaos" class="field-err"></span>
+              </div>
+              <div class="field">
+                <label for="p-rend">Rendimento (m²/L por demão)</label>
+                <input id="p-rend" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 10" aria-describedby="err-p-rend">
+                <span id="err-p-rend" class="field-err"></span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-exemplo" class="btn btn-primary">Carregar exemplo</button>
+          <button type="button" id="btn-limpar" class="btn">Limpar</button>
+        </div>
+      </form>
+
+      <aside id="resultado" class="result-card" aria-live="polite">
+        <h2 class="result-title">Resultado da área e piso</h2>
+        <p class="empty-msg">Informe comprimento e largura para ver a área em m². Preencha margem e rendimento por caixa se quiser estimar embalagens.</p>
+      </aside>
+    </section>
+
+    <section class="info-section">
+      <h2>Como funciona o cálculo</h2>
+      <p>Para calcular a área de um piso retangular, multiplique comprimento por largura na mesma unidade e converta o resultado para m². Para estimar tinta, calcule as paredes, desconte portas e janelas e use o rendimento do rótulo e o número de demãos.</p>
+    </section>
+
+    <section id="guias" class="info-section">
+      <h2>Guias práticos de medição</h2>
+      <ul class="guides-grid">
+        <li>
+          <a class="guide-link" href="/como-calcular-metros-quadrados-de-um-comodo/">
+            <strong>Como calcular metros quadrados de um cômodo</strong>
+            <span>Fórmula em m e cm, conversão e cômodos em L sem sobreposição.</span>
+          </a>
+        </li>
+        <li>
+          <a class="guide-link" href="/como-calcular-metros-quadrados-de-parede/">
+            <strong>Como calcular metros quadrados de parede</strong>
+            <span>Área bruta pelo perímetro, desconto de portas e janelas e exemplo.</span>
+          </a>
+        </li>
+        <li>
+          <a class="guide-link" href="/quantas-caixas-de-piso-comprar/">
+            <strong>Quantas caixas de piso comprar?</strong>
+            <span>Divisão pelo rendimento da caixa, margem opcional e arredondamento.</span>
+          </a>
+        </li>
+        <li>
+          <a class="guide-link" href="/como-calcular-tinta-para-pintar-um-quarto/">
+            <strong>Como calcular tinta para pintar um quarto</strong>
+            <span>Área líquida das paredes, demãos e rendimento informado no rótulo.</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <div class="privacy-box">
+      Os cálculos desta página são feitos no navegador e os valores digitados não são enviados pelo código da calculadora. O servidor ou provedor de hospedagem ainda pode registrar dados técnicos da requisição conforme sua política.
+    </div>
+  </main>
+  <footer>
+    <section class="kc-more no-print" aria-label="Mais ferramentas do dia a dia">
+      <h2 class="kc-more__title">Mais ferramentas do dia a dia</h2>
+      <p class="kc-more__lead">Talvez estas também ajudem:</p>
+      <nav class="kc-more__links" aria-label="Ferramentas relacionadas">
+        <a href="https://proporcao.191-252-92-53.sslip.io/">Proporção Clara</a>
+        <a href="https://porcento.191-252-92-53.sslip.io/">Porcento</a>
+        <a class="kc-more__all" href="https://kitclaro.191-252-92-53.sslip.io/">Ver todas as ferramentas</a>
+      </nav>
+    </section>
+    <div class="footer__inner">
+      <span>Metragem Clara — Cálculo local no navegador</span>
+      <nav class="footer__links" aria-label="Guias do Metragem Clara">
+        <a href="/">Calculadora</a>
+        <a href="/como-calcular-metros-quadrados-de-um-comodo/">m² do cômodo</a>
+        <a href="/como-calcular-metros-quadrados-de-parede/">m² de parede</a>
+        <a href="/quantas-caixas-de-piso-comprar/">Caixas de piso</a>
+        <a href="/como-calcular-tinta-para-pintar-um-quarto/">Tinta para quarto</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

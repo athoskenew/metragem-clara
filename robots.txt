@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://metragem.191-252-92-53.sslip.io/sitemap.xml
